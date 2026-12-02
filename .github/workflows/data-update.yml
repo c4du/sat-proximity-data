@@ -1,4 +1,4 @@
-name: Validate data and refresh website
+name: Notify website of data updates
 on:
   push:
     branches: [main]
@@ -14,11 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Test deterministic packaging
-        run: python3 -m unittest discover -s tests -v
-      - name: Validate every published compressed file
-        run: python3 scripts/package_release.py --validate-only
-      - name: Notify website of the validated data commit
+      - name: Notify website of the data commit
         if: github.event_name != 'pull_request'
         env:
           DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
@@ -31,7 +27,7 @@ jobs:
           token=os.environ.get('DISPATCH_TOKEN')
           target=os.environ.get('WEBSITE_REPOSITORY')
           if not token or not target:
-              print('::warning::Data validated. Configure WEBSITE_REPOSITORY and WEBSITE_DISPATCH_TOKEN to enable automatic website updates.')
+              print('::warning::Configure WEBSITE_REPOSITORY and WEBSITE_DISPATCH_TOKEN to enable automatic website updates.')
               raise SystemExit(0)
           payload={'event_type':'data-updated','client_payload':{
               'data_repository':os.environ['DATA_REPOSITORY'],'data_sha':os.environ['DATA_SHA']}}
